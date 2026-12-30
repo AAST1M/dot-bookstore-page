@@ -61,7 +61,7 @@ The Mobile Lighthouse audit (`Lighthouse 13.9.1`, Moto G Power emulation) and ma
 ## 8. Risks
 
 - Risk 1, stale stock data or duplicate lead alerts: hand-edited lists fall out of date and repeat form clicks insert duplicate rows. Store inventory and leads in PostgreSQL as a single source of truth, validate emails on the server, enforce a unique `(book_id, email)` constraint, and run the Postman test suite on each API change.
-- Risk 2, mobile speed or accessibility regressions as book covers grow: uncompressed images or pale labels can pull Performance and Accessibility down. Cap uploaded covers to WebP under `120 KB` with explicit `width` and `height` attributes, and run Mobile Lighthouse on each pull request before merge.
+- Risk 2, mobile speed, accessibility, or SEO regressions as book covers and pages grow: uncompressed images, pale labels, or missing crawler files can drop scores below launch targets. Cap uploaded covers to WebP under `120 KB` with explicit `width` and `height` attributes, verify `/robots.txt` returns HTTP `200` plain text, and enforce Mobile Lighthouse PR gates before merge (Performance `>= 95`, Accessibility `100`, Best Practices `100`, and SEO `100`).
 
 ## Part A answers
 
