@@ -1,0 +1,42 @@
+name: One-shot Pages deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  deploy:
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    runs-on: self-hosted
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+      - name: Setup Pages
+        uses: actions/configure-pages@v5
+      - name: Archive static site
+        run: |
+          python3 - <<'PY'
+          import os, tarfile
+          out = os.path.join(os.environ["RUNNER_TEMP"], "artifact.tar")
+          with tarfile.open(out, "w", format=tarfile.GNU_FORMAT, dereference=True) as tf:
+              for entry in sorted(os.listdir(".")):
+                  if entry in (".git", ".github"):
+                      continue
+                  tf.add(entry, arcname="./" + entry)
+          print("Created", out, os.path.getsize(out), "bytes")
+          PY
+      - name: Upload Pages artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: github-pages
+          path: ${{ runner.temp }}/artifact.tar
+          retention-days: 1
+      - name: Deploy to GitHub Pages
+        id: deployment
+        uses: actions/deploy-pages@v4
